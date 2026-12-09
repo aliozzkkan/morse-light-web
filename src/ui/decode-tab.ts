@@ -157,6 +157,20 @@ export function mountDecodeTab(container: HTMLElement): DecodeTabHandle {
     else outcome = res.result.error === 'password' ? { kind: 'wrongPassword' } : { kind: 'transmissionError' };
     shown = { morse, outcome };
     renderResult();
+    revealResult();
+  }
+
+  // The result card sits below the textarea; on phones it is off-screen
+  // right after an image loads, so bring it into view.
+  function revealResult(): void {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    resultEl.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  // The button decodes the pasted text only; while the box is empty it is
+  // disabled so a click can never wipe an image result.
+  function syncDecodeBtn(): void {
+    decodeBtn.disabled = textArea.value.trim() === '';
   }
 
   function showThumb(bmp: Bitmap): void {
@@ -255,6 +269,8 @@ export function mountDecodeTab(container: HTMLElement): DecodeTabHandle {
     if (f) void loadFile(f);
   });
   decodeBtn.addEventListener('click', decodeTyped);
+  textArea.addEventListener('input', syncDecodeBtn);
+  syncDecodeBtn();
 
   drop.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -288,6 +304,7 @@ export function mountDecodeTab(container: HTMLElement): DecodeTabHandle {
     if (text) {
       e.preventDefault();
       textArea.value = text;
+      syncDecodeBtn();
     }
   });
 
